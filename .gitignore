@@ -6,3 +6,4 @@ public/ocr
 test-results
 screenshots
 scripts/_*
+*.tsbuildinfo
