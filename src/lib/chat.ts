@@ -16,6 +16,8 @@ export interface Reply {
   text: string;
   facts?: { label: string; value: string }[];
   goalIdea?: { name: string; target: number; monthly: number };
+  /** a purchase to try on the what-if runway */
+  whatIf?: { amount: number; item: string };
 }
 
 const CAT_WORDS: Record<CategoryId, RegExp> = {
@@ -76,12 +78,14 @@ export function ask(question: string, s: Snapshot, now: ISODate = today()): Repl
     ];
     const months = Math.max(1, Math.min(6, Math.ceil(amount / Math.max(500, st.amount * 0.1))));
     const goalIdea = { name: item, target: Math.round(amount), monthly: Math.ceil(amount / months / 50) * 50 };
+    const whatIf = { amount: Math.round(amount), item: item === 'This' ? '' : item };
     if (amount <= st.leftToday) {
       return {
         tone: 'yes',
         title: 'Yes, it fits today',
         text: `${item} for ${rupees(amount)} fits inside today’s limit. You’d still have ${rupees(st.leftToday - amount)} left for today.`,
         facts,
+        whatIf,
       };
     }
     if (amount <= pr.projectedLeft) {
@@ -90,6 +94,7 @@ export function ask(question: string, s: Snapshot, now: ISODate = today()): Repl
         title: 'Yes, but it uses up later days',
         text: `You can buy ${item.toLowerCase()} for ${rupees(amount)}. Your daily limit for the rest of the month drops from ${rupees(nowDaily)} to ${rupees(afterDaily)}.`,
         facts,
+        whatIf,
       };
     }
     if (amount <= st.free) {
@@ -100,6 +105,7 @@ export function ask(question: string, s: Snapshot, now: ISODate = today()): Repl
         text: `You can pay ${rupees(amount)} now, but at your usual pace you’ll be about ${rupees(short)} short before the month ends. Your daily limit would fall to ${rupees(afterDaily)}. Waiting till next month, or saving for it, is safer.`,
         facts,
         goalIdea,
+        whatIf,
       };
     }
     return {
@@ -108,6 +114,7 @@ export function ask(question: string, s: Snapshot, now: ISODate = today()): Repl
       text: `${rupees(amount)} is more than everything still free in this month’s lock (${rupees(Math.max(0, st.free))}). The lock can’t be opened, and the emergency fund is only for medical needs and emergencies. Save for it in a goal jar instead: ${rupees(goalIdea.monthly)} a month gets you there in ${Math.ceil(goalIdea.target / goalIdea.monthly)} months.`,
       facts,
       goalIdea,
+      whatIf,
     };
   }
 

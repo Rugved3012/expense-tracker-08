@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import { Send } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { CalendarRange, Send } from 'lucide-react';
 import { useData } from '../state/data';
 import { useToast } from '../state/toast';
 import { Header, StatusIcon } from '../components/ui';
@@ -77,6 +77,14 @@ export default function Chat() {
                 >
                   Save for it: {rupees(m.reply.goalIdea.monthly)} a month
                 </button>
+              )}
+              {m.reply.whatIf && (
+                <Link
+                  to={`/runway?amt=${m.reply.whatIf.amount}${m.reply.whatIf.item ? `&what=${encodeURIComponent(m.reply.whatIf.item)}` : ''}`}
+                  className="btn btn-line btn-sm justify-self-start gap-1.5"
+                >
+                  <CalendarRange size={16} aria-hidden /> Plan when to buy it
+                </Link>
               )}
             </div>
           ),

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Flame, Settings, Send, Sparkles } from 'lucide-react';
+import { CalendarRange, Flame, Settings, Send, Sparkles } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useData } from '../state/data';
 import { NoteCard } from '../components/NoteCard';
@@ -74,6 +74,9 @@ export default function Home() {
               <Send size={18} />
             </button>
           </form>
+          <Link to="/runway" className="-mt-2 flex items-center gap-2 justify-self-start px-1 text-small font-semibold text-note">
+            <CalendarRange size={16} aria-hidden /> Plan when to buy something big
+          </Link>
 
           {alerts.length > 0 && (
             <section aria-label="Alerts" className="grid gap-2">
