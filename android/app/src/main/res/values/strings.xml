@@ -4,5 +4,5 @@
     <string name="title_activity_main">Project 08</string>
     <string name="package_name">com.rugved.project08</string>
     <string name="custom_url_scheme">com.rugved.project08</string>
-    <string name="widget_description">Today's safe-to-spend number</string>
+    <string name="widget_description">Today\'s safe-to-spend number</string>
 </resources>
