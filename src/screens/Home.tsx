@@ -10,7 +10,7 @@ import { TxnRow } from '../components/TxnRow';
 import { CategoryBars } from '../components/charts';
 import { Meter, StatusIcon, levelStyle } from '../components/ui';
 import { APP_NAME } from '../lib/config';
-import { addMonths, dayLabel, monthEnd, monthLabel, monthName } from '../lib/dates';
+import { addMonths, dayLabel, dayOf, monthEnd, monthLabel, monthName } from '../lib/dates';
 import { rupees } from '../lib/money';
 import { streaks } from '../lib/streaks';
 import { monthStatus } from '../lib/budget';
@@ -18,6 +18,7 @@ import { sweepLeftover } from '../lib/actions';
 import { getKV, setKV } from '../lib/db';
 import { useToast } from '../state/toast';
 import { CATEGORIES } from '../lib/categories';
+import { hasWrapped } from '../lib/wrapped';
 
 export default function Home() {
   const { snap, pr, alerts, month, now, demo } = useData();
@@ -37,6 +38,8 @@ export default function Home() {
           <Settings size={21} />
         </Link>
       </header>
+
+      <WrappedBanner />
 
       {demo && (
         <p className="rounded-2xl bg-note-3 px-4 py-3 text-small text-note">
@@ -267,6 +270,23 @@ function GullakCard() {
             : `${rupees(away)} put away and about ${rupees(likely)} likely left on ${dayLabel(monthEnd(month))}.`}
         </p>
       </div>
+    </Link>
+  );
+}
+
+/** In the first week of a month, last month's Wrapped waits on Home until it's watched. */
+function WrappedBanner() {
+  const { snap, month, now } = useData();
+  const last = addMonths(month, -1);
+  const seen = useLiveQuery(() => getKV(`wrapped-seen-${last}`, false), [last]);
+  if (dayOf(now) > 7 || seen !== false || !hasWrapped(snap, last)) return null;
+  return (
+    <Link to={`/wrapped/${last}`} className="wrapped-tile flex items-center gap-3 rounded-[22px] p-4 text-white">
+      <span className="text-[34px] leading-none" aria-hidden>🎁</span>
+      <span>
+        <span className="block font-bold">Your {monthName(last, true)} Wrapped is ready</span>
+        <span className="block text-small text-white/85">Tap to watch your month as stories.</span>
+      </span>
     </Link>
   );
 }

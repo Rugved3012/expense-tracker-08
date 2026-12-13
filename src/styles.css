@@ -165,6 +165,13 @@
   100% { opacity: 0; transform: translate(var(--dx), 58px); }
 }
 
+/* Wrapped entry tile */
+.wrapped-tile { background: linear-gradient(120deg, #5b3fc4 0%, #cf3f86 55%, #e0a019 100%); box-shadow: 0 14px 30px -18px rgba(91,63,196,.9); }
+
+/* Wrapped story progress */
+.wrapped-progress { width: 0; animation-name: wrapped-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes wrapped-progress { to { width: 100%; } }
+
 @media (prefers-reduced-motion: reduce) {
   .note-card { transform: none; }
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }

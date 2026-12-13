@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { hasWrapped } from '../lib/wrapped';
 import { useData } from '../state/data';
 import { Header, Toggle } from '../components/ui';
 import { CategoryBars, DailyColumns, MonthColumns } from '../components/charts';
@@ -43,6 +45,16 @@ export default function Report() {
         <p className="font-semibold">{monthLabel(m)}</p>
         <button className="grid h-10 w-10 place-items-center rounded-xl disabled:opacity-30" aria-label="Next month" disabled={m >= month} onClick={() => setM(addMonths(m, 1))}><ChevronRight /></button>
       </div>
+
+      {hasWrapped(snap, m) && (
+        <Link to={`/wrapped/${m}`} className="wrapped-tile flex items-center gap-4 rounded-[22px] p-4 text-white">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/20"><Play size={26} fill="currentColor" /></span>
+          <span className="min-w-0">
+            <span className="block text-lead font-bold">{monthName(m, true)} {isNow ? 'so far, wrapped' : 'wrapped'}</span>
+            <span className="block text-small text-white/85">Your month as stories: top place, money personality, best streak. Share any card.</span>
+          </span>
+        </Link>
+      )}
 
       <div className="grid grid-cols-3 gap-2">
         {[

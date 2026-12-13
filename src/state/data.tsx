@@ -25,7 +25,7 @@ const Ctx = createContext<Data | null>(null);
 export function DataProvider({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
   const now = today();
   const snap = useLiveQuery(() => readSnapshot(), []);
-  const flags = useLiveQuery(async () => ({ demo: await getKV('demo', false), onboarded: await getKV('onboarded', false) }), []);
+  const flags = useLiveQuery(async () => ({ demo: await getKV('demo', false), onboarded: await getKV('onboarded', false), loadingDemo: await getKV('loading-demo', false) }), []);
   const [tampered, setTampered] = useState<string[]>([]);
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
       model: train(snap.txns, snap.rules),
       tampered,
       demo: !!flags.demo,
-      onboarded: !!flags.onboarded || snap.plans.length > 0,
+      onboarded: (!!flags.onboarded || snap.plans.length > 0) && !flags.loadingDemo,
     };
   }, [snap, flags, now, tampered]);
 

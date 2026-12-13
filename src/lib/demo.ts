@@ -32,8 +32,8 @@ export async function loadDemo(d: AppDB = db, now: ISODate = today()) {
   const month = monthOf(now);
   const first = addMonths(month, -3);
 
-  await setKV('demo', true, d);
-  await setKV('onboarded', true, d);
+  // Home waits until everything is in, so the sample month never shows half-loaded
+  await setKV('loading-demo', true, d);
 
   const g1 = await addGoal({ name: 'Goa trip', emoji: '🏖️', target: 8000, monthly: 1000 }, d);
   await addGoal({ name: 'Headphones', emoji: '🎧', target: 2500, monthly: 500 }, d);
@@ -91,5 +91,8 @@ export async function loadDemo(d: AppDB = db, now: ISODate = today()) {
 
   await learn('Sharma Tapri', 'food', d);
   await learn('Sapna Book House', 'study', d);
+  await setKV('demo', true, d);
+  await setKV('onboarded', true, d);
+  await setKV('loading-demo', false, d);
   return g1;
 }

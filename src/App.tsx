@@ -8,6 +8,7 @@ import Welcome from './screens/Welcome';
 import { getKV, setKV } from './lib/db';
 
 const Add = lazy(() => import('./screens/Add'));
+const Wrapped = lazy(() => import('./screens/Wrapped'));
 const Import = lazy(() => import('./screens/Import'));
 const Activity = lazy(() => import('./screens/Activity'));
 const Plan = lazy(() => import('./screens/Plan'));
@@ -60,6 +61,7 @@ function Routed() {
             <Route path="/plan/:tab" element={<Plan />} />
             <Route path="/report" element={<Report />} />
             <Route path="/chat" element={<Chat />} />
+            <Route path="/wrapped/:month?" element={<Wrapped />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/share-inbox" element={<ShareInbox />} />
             <Route path="*" element={<Navigate to="/" replace />} />
