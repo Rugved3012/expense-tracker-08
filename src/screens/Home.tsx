@@ -4,6 +4,7 @@ import { Flame, Settings, Send, Sparkles } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useData } from '../state/data';
 import { NoteCard } from '../components/NoteCard';
+import { Gullak } from '../components/Gullak';
 import { LockMonth } from '../components/LockMonth';
 import { TxnRow } from '../components/TxnRow';
 import { CategoryBars } from '../components/charts';
@@ -55,6 +56,7 @@ export default function Home() {
       ) : (
         <>
           <NoteCard st={st} />
+          <GullakCard />
 
           <form
             onSubmit={(e) => {
@@ -239,5 +241,32 @@ function LeftoverSweep() {
         <button className="chip" onClick={() => finish(null, '')}>Leave it</button>
       </div>
     </div>
+  );
+}
+
+/** The month's savings as a clay gullak: what's put away plus what will likely be left. */
+function GullakCard() {
+  const { pr, month } = useData();
+  const st = pr.status;
+  const away = st.emergencyIn + st.goalsOut;
+  const likely = Math.max(0, pr.projectedLeft);
+  const kept = away + likely;
+  const fill = st.amount > 0 ? kept / st.amount : 0;
+  const nervous = st.leftToday < -0.5 || pr.projectedLeft < 0;
+  return (
+    <Link to="/plan/goals" className="panel flex items-center gap-3 py-3" aria-label={`Your gullak: ${rupees(kept)} kept this month. Open goal jars.`}>
+      <Gullak fill={fill} size={112} label={`Gullak ${Math.round(fill * 100)}% full`} />
+      <div className="min-w-0">
+        <p className="text-small font-semibold text-ink-2">Your gullak this month</p>
+        <p className="num text-h2 font-bold">{rupees(kept)}</p>
+        <p className="text-small leading-snug text-ink-2">
+          {nervous
+            ? pr.projectedLeft < 0
+              ? `It’s nervous: at this pace you’ll be ${rupees(-pr.projectedLeft)} short by ${dayLabel(monthEnd(month))}.`
+              : 'It’s nervous: you’re over today’s limit.'
+            : `${rupees(away)} put away and about ${rupees(likely)} likely left on ${dayLabel(monthEnd(month))}.`}
+        </p>
+      </div>
+    </Link>
   );
 }

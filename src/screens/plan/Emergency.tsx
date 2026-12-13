@@ -7,6 +7,11 @@ import { emergencyTopUp, emergencyWithdraw } from '../../lib/actions';
 import { emergencyBalance } from '../../lib/budget';
 import { dayLabel } from '../../lib/dates';
 import { parseAmount, rupees } from '../../lib/money';
+import { Gullak } from '../../components/Gullak';
+import { buzz, queueFx } from '../../lib/fx';
+
+// the fund's gullak looks full at ₹5,000, the "Safety net" badge
+const SAFETY_NET = 5000;
 
 const REASONS = ['Medical', 'Medicines', 'Hospital', 'Travel home urgently', 'Phone broke', 'Other emergency'];
 
@@ -20,7 +25,10 @@ export default function Emergency() {
     <div className="grid gap-4">
       <section className="panel grid gap-2 bg-[linear-gradient(135deg,#dcf0ff,#c4e4fb)]">
         <p className="flex items-center gap-2 text-small font-semibold"><LifeBuoy size={18} /> Emergency and medical fund</p>
-        <p className="num text-h1 font-bold" data-testid="fund">{rupees(bal)}</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="num text-h1 font-bold" data-testid="fund">{rupees(bal)}</p>
+          <Gullak fill={bal / Math.max(bal, SAFETY_NET)} size={84} label={`Emergency gullak, ${rupees(bal)} inside`} />
+        </div>
         <p className="text-small text-ink-2">Grows every month when you lock. It opens instantly when you need it, and every use is logged with its reason.</p>
         <div className="mt-1 flex gap-2">
           <button className="btn flex-1" onClick={() => setUse(true)} disabled={bal <= 0}><HeartPulse size={18} /> Use the fund</button>
@@ -64,6 +72,9 @@ function UseSheet({ open, onClose, balance }: { open: boolean; onClose: () => vo
             const a = parseAmount(amt) ?? 0;
             const why = note.trim() ? `${reason}: ${note.trim()}` : reason;
             await emergencyWithdraw(a, why, /medic|hospital/i.test(reason) ? 'health' : 'other');
+            // breaking the gullak open, the way you would at home
+            queueFx('crack');
+            buzz([40, 30, 60]);
             toast(`${rupees(a)} taken for ${reason.toLowerCase()}. Take care.`);
             setAmt(''); setNote(''); setErr('');
             onClose();
@@ -102,6 +113,8 @@ function AddSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           try {
             const a = parseAmount(amt) ?? 0;
             await emergencyTopUp(a);
+            queueFx('coin');
+            buzz(12);
             toast(`${rupees(a)} added to the emergency fund`);
             setAmt(''); setErr('');
             onClose();

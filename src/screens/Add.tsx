@@ -9,6 +9,7 @@ import { classify } from '../lib/classifier';
 import type { CategoryId } from '../lib/categories';
 import { parseAmount, rupees } from '../lib/money';
 import { emergencyBalance } from '../lib/budget';
+import { buzz, queueFx } from '../lib/fx';
 
 export default function Add() {
   const { model, now, pr, snap } = useData();
@@ -41,6 +42,12 @@ export default function Add() {
         await addTxn({ date, amount, kind: 'spend', category, merchant: name, note: note.trim() || undefined, source: 'free', oneTime, origin: 'manual' });
       }
       if (picked && guess && picked !== guess.category) await learn(name, picked);
+      if (st.locked && !fromEmergency && date === now) {
+        // inside today's limit: a coin for the gullak; over it: the gullak wobbles
+        const over = amount > Math.max(0, st.leftToday) + 0.5;
+        queueFx(over ? 'wobble' : 'coin');
+        buzz(over ? [25, 40, 25] : 12);
+      }
       toast(`Saved ${rupees(amount)} to ${name}`);
       nav('/');
     } catch (e2) {

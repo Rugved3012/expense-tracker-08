@@ -68,7 +68,7 @@ const check = (name, ok, detail = '') => {
   check('press and hold locks the month', true);
   await page.goto(`${BASE}/`);
   await page.waitForSelector('[data-testid=left-today]');
-  const left = await page.textContent('[data-testid=left-today]');
+  const left = await page.getAttribute('[data-testid=left-today]', 'data-value');
   // ₹10,000 − 10% emergency = ₹9,000 over 19 days (13–31 Dec) = ₹473
   check('safe to spend today', left.trim() === '473', `shows ${left.trim()}`);
 

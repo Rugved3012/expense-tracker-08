@@ -1,16 +1,23 @@
+import { useRef } from 'react';
 import { Lock } from 'lucide-react';
 import { Guilloche } from './Guilloche';
 import { SERIES } from '../lib/config';
 import { monthEnd, dayLabel, monthName } from '../lib/dates';
 import { plain, rupees } from '../lib/money';
 import type { MonthStatus } from '../lib/budget';
+import { askForTilt, useCountUp, useTilt } from '../lib/motion';
 
 export function NoteCard({ st }: { st: MonthStatus }) {
   const left = Math.max(0, st.leftToday);
   const over = st.leftToday < -0.5;
+  const card = useRef<HTMLElement>(null);
+  useTilt(card);
+  const counted = useCountUp(left);
   return (
-    <section className="note-card px-5 pt-4 pb-4" aria-labelledby="today-label">
+    <section ref={card} className="note-card px-5 pt-4 pb-4" aria-labelledby="today-label" onClick={askForTilt}>
       <Guilloche />
+      <div className="note-thread" aria-hidden />
+      <div className="note-sheen" aria-hidden />
       <div className="relative">
         <div className="flex items-start justify-between">
           <p id="today-label" className="text-small font-semibold">Safe to spend today</p>
@@ -18,7 +25,7 @@ export function NoteCard({ st }: { st: MonthStatus }) {
         </div>
         <p className="mt-2 flex items-start gap-1">
           <span className="mt-2 text-h2 font-bold">₹</span>
-          <span className="note-amount num text-[76px]" data-testid="left-today">{plain(left)}</span>
+          <span className="note-amount num text-[76px]" data-testid="left-today" data-value={Math.round(left)}>{plain(counted)}</span>
         </p>
         <p className="mt-2 max-w-[30ch] text-small leading-snug">
           {over

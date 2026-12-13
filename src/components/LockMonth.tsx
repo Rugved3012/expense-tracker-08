@@ -5,6 +5,7 @@ import { monthEnd, dayLabel, monthLabel, daysInMonth, dayOf } from '../lib/dates
 import { parseAmount, rupees } from '../lib/money';
 import { useData } from '../state/data';
 import { reservedForMonth } from '../lib/mandates';
+import { buzz, queueFx } from '../lib/fx';
 
 /** Set the month's amount, then press and hold to lock it for good. */
 export function LockMonth({ onDone }: { onDone?: () => void }) {
@@ -25,6 +26,8 @@ export function LockMonth({ onDone }: { onDone?: () => void }) {
     try {
       if (spendable <= 0) throw new Error('After the emergency fund, goals and autopay nothing is left to spend. Lock a bigger amount or lower the emergency share.');
       await lockMonth(month, amount, pct);
+      buzz([30, 60, 90]);
+      queueFx('rain');
       setSealed(true);
       setTimeout(() => onDone?.(), 900);
     } catch (e) {
