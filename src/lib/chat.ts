@@ -16,6 +16,8 @@ export interface Reply {
   text: string;
   facts?: { label: string; value: string }[];
   goalIdea?: { name: string; target: number; monthly: number };
+  /** the offline brain didn't understand: the AI buddy can take it */
+  fallback?: true;
   /** a purchase to try on the what-if runway */
   whatIf?: { amount: number; item: string };
 }
@@ -34,9 +36,12 @@ const CAT_WORDS: Record<CategoryId, RegExp> = {
 
 export const SUGGESTIONS = [
   'Can I afford ₹1,500 shoes?',
+  'Where is my money going?',
   'How much is left?',
-  'How much did I spend on food?',
+  'Weekend party ke liye kitna rakhu?',
   'When will I run out?',
+  'How can I save ₹2,000 for Goa?',
+  'How much did I spend on food?',
 ];
 
 function itemName(q: string) {
@@ -67,7 +72,10 @@ export function ask(question: string, s: Snapshot, now: ISODate = today()): Repl
   const amount = parseAmount(q);
   const asksAfford = /afford|buy|get|spend|purchase|should i|can i|order|book/.test(q);
 
-  if (amount && (asksAfford || q.replace(/[^a-z]/g, '').length < 20)) {
+  // "how can I save ₹2,000" is a saving question, not a purchase
+  const asksSaving = /\b(save|saving|savings|bachat|bachana|bachau)\b/.test(q);
+
+  if (amount && !asksSaving && (asksAfford || q.replace(/[^a-z]/g, '').length < 20)) {
     const item = itemName(question);
     const nowDaily = st.daysLeft > 0 ? st.free / st.daysLeft : 0;
     const afterDaily = st.daysLeft > 0 ? (st.free - amount) / st.daysLeft : 0;
@@ -187,5 +195,6 @@ export function ask(question: string, s: Snapshot, now: ISODate = today()): Repl
     tone: 'info',
     title: 'Ask with an amount',
     text: 'Try “Can I afford ₹800 headphones?”, “How much is left?”, “How much did I spend on travel?” or “When will I run out?”',
+    fallback: true,
   };
 }

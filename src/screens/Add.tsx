@@ -10,6 +10,9 @@ import type { CategoryId } from '../lib/categories';
 import { parseAmount, rupees } from '../lib/money';
 import { emergencyBalance } from '../lib/budget';
 import { buzz, queueFx } from '../lib/fx';
+import { Mic } from '../components/Mic';
+import { parseSpoken } from '../lib/spoken';
+import { canListen } from '../lib/voice';
 
 export default function Add() {
   const { model, now, pr, snap } = useData();
@@ -78,8 +81,23 @@ export default function Add() {
           <span>Amount</span>
           <div className="flex items-center rounded-2xl bg-card px-4 shadow-[inset_0_0_0_1.5px_var(--color-line)] focus-within:shadow-[inset_0_0_0_2px_var(--color-note)]">
             <span className="text-h2 font-bold text-ink-2">₹</span>
-            <input autoFocus className="num h-16 w-full bg-transparent px-2 text-h1 font-bold outline-none" inputMode="decimal" placeholder="0" value={raw} onChange={(e) => setRaw(e.target.value)} />
+            <input autoFocus className="num h-16 w-full min-w-0 bg-transparent px-2 text-h1 font-bold outline-none" inputMode="decimal" placeholder="0" value={raw} onChange={(e) => setRaw(e.target.value)} />
+            <Mic
+              label="Say the spend, like chai 20"
+              onError={toast}
+              onText={(t) => {
+                const p = parseSpoken(t);
+                if (!p) return toast(`Heard “${t}”. Say the amount too, like “chai 20”.`);
+                setRaw(String(p.amount));
+                if (p.merchant) {
+                  setMerchant(p.merchant);
+                  setPicked(null);
+                }
+                buzz(12);
+              }}
+            />
           </div>
+          {canListen() && !raw && <span className="text-micro font-normal text-ink-3">Or tap the mic and say “chai 20” or “auto 80”.</span>}
           {overToday && <span className="text-small font-semibold text-serious">That’s {rupees(amount - Math.max(0, st.leftToday))} over today’s limit. The rest of the month’s days get a little less.</span>}
         </label>
 
