@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     const out = await answer(client, req);
     limiter.record(ip, out.tokens);
     // SECURITY: log sizes and outcome only, never the question or the numbers
-    console.log(JSON.stringify({ buddy: out.status, tokens: out.tokens, ms: Date.now() - started }));
+    console.log(JSON.stringify({ buddy: out.status, tokens: out.tokens, ms: Date.now() - started, reason: out.reason }));
     return json(out.body, out.status);
   } catch (e) {
     console.error(JSON.stringify({ buddy: 500, error: (e as Error).name, ms: Date.now() - started }));

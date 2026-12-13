@@ -188,6 +188,8 @@ export interface AnswerResult {
   body: BuddyResponse;
   status: number;
   tokens: number;
+  /** for the server log only: the gateway's status and error type */
+  reason?: string;
 }
 
 /** One question to Claude. Errors become a short code the app turns into its offline answer. */
@@ -207,11 +209,13 @@ export async function answer(client: Anthropic, req: BuddyRequest): Promise<Answ
     if (!text) return { body: { error: 'declined' }, status: 200, tokens };
     return { body: { text }, status: 200, tokens };
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) return { body: { error: 'busy', retryAfter: 60 }, status: 429, tokens: 0 };
+    const reason = e instanceof Anthropic.APIError ? `${e.status ?? 'network'} ${(e.error as { error?: { type?: string } } | undefined)?.error?.type ?? e.name}` : undefined;
+    const fail = (body: BuddyResponse, status: number): AnswerResult => ({ body, status, tokens: 0, reason });
+    if (e instanceof Anthropic.RateLimitError) return fail({ error: 'busy', retryAfter: 60 }, 429);
     if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError || e instanceof Anthropic.PaymentRequiredError)
-      return { body: { error: 'off' }, status: 503, tokens: 0 };
-    if (e instanceof Anthropic.BadRequestError) return { body: { error: 'bad' }, status: 502, tokens: 0 };
-    if (e instanceof Anthropic.APIError) return { body: { error: 'busy', retryAfter: 30 }, status: 502, tokens: 0 };
+      return fail({ error: 'off' }, 503);
+    if (e instanceof Anthropic.BadRequestError) return fail({ error: 'bad' }, 502);
+    if (e instanceof Anthropic.APIError) return fail({ error: 'busy', retryAfter: 30 }, 502);
     throw e;
   }
 }
