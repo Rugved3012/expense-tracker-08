@@ -1,0 +1,6 @@
+{
+  "rewrites": [{ "source": "/((?!ocr/|icons/|assets/|sw.js|workbox-|manifest.webmanifest).*)", "destination": "/index.html" }],
+  "headers": [
+    { "source": "/ocr/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
+}

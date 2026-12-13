@@ -1,0 +1,113 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
+
+@theme {
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #221c3a;
+  --color-ink-2: #5e5873;
+  --color-ink-3: #8c87a0;
+  --color-paper: #f4f2fa;
+  --color-card: #ffffff;
+  --color-line: #e4e0ef;
+  --color-note: #5b3fc4;
+  --color-note-2: #b7a6f2;
+  --color-note-3: #ebe6fd;
+  --color-good: #1b7f4c;
+  --color-warning: #8a5d00;
+  --color-serious: #b93d0b;
+  --color-critical: #b4233a;
+  --color-good-bg: #e5f4ec;
+  --color-warning-bg: #fbf1d9;
+  --color-serious-bg: #fde9df;
+  --color-critical-bg: #fbe4e8;
+  --text-micro: 12px;
+  --text-small: 14px;
+  --text-body: 16px;
+  --text-lead: 18px;
+  --text-h3: 21px;
+  --text-h2: 24px;
+  --text-h1: 36px;
+  --text-hero: 72px;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-tap-highlight-color: transparent;
+    font-variation-settings: "opsz" 16;
+  }
+  body {
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--color-note);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  input, textarea, select, button { font: inherit; color: inherit; }
+  h1, h2, h3 { font-variation-settings: "opsz" 48; letter-spacing: -0.01em; }
+}
+
+@layer components {
+  .shell { max-width: 460px; margin-inline: auto; min-height: 100dvh; position: relative; }
+  .screen { padding: max(16px, env(safe-area-inset-top)) 18px calc(104px + env(safe-area-inset-bottom)); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 48px; padding: 0 20px; border-radius: 14px; font-weight: 650; font-size: var(--text-body);
+    background: var(--color-note); color: white; transition: transform .12s ease, background .12s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { background: var(--color-ink-3); }
+  .btn-quiet { background: var(--color-note-3); color: var(--color-note); }
+  .btn-line { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-line); }
+  .btn-danger { background: var(--color-critical); }
+  .btn-sm { height: 36px; padding: 0 14px; border-radius: 11px; font-size: var(--text-small); }
+
+  .field { display: grid; gap: 6px; }
+  .field > span { font-size: var(--text-small); color: var(--color-ink-2); font-weight: 550; }
+  .input {
+    height: 48px; padding: 0 14px; border-radius: 12px; background: var(--color-card);
+    box-shadow: inset 0 0 0 1.5px var(--color-line); width: 100%;
+  }
+  .input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--color-note); }
+  textarea.input { height: auto; padding: 12px 14px; line-height: 1.45; }
+
+  .panel { background: var(--color-card); border-radius: 20px; padding: 16px; }
+  .rule { height: 1px; background: var(--color-line); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px;
+    background: var(--color-card); box-shadow: inset 0 0 0 1.5px var(--color-line); font-size: var(--text-small); font-weight: 550;
+    white-space: nowrap;
+  }
+  .chip[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-ink); background: var(--color-card); }
+  .num { font-variant-numeric: tabular-nums; }
+  .section-title { font-size: var(--text-lead); font-weight: 700; }
+}
+
+/* The banknote: today's safe-to-spend, printed like a ₹100 note */
+.note-card {
+  position: relative; overflow: hidden; border-radius: 22px; color: #2a1f5c;
+  background: linear-gradient(135deg, #cfc3f7 0%, #b9a8f2 48%, #a993ee 100%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 12px 30px -18px rgba(70, 45, 170, .55);
+}
+.note-card .guilloche { position: absolute; inset: 0; opacity: .55; pointer-events: none; }
+.note-amount { font-variation-settings: "opsz" 96, "wdth" 78; font-weight: 750; letter-spacing: -0.03em; line-height: .9; }
+.serial { font-variation-settings: "wdth" 75; font-weight: 650; letter-spacing: .14em; }
+
+@keyframes seal-in {
+  0% { transform: scale(1.6) rotate(-18deg); opacity: 0; }
+  60% { transform: scale(.92) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+.seal-in { animation: seal-in .55s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-up { animation: sheet-up .22s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

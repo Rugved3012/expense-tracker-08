@@ -1,0 +1,7 @@
+node_modules
+dist
+public/ocr
+*.log
+.vercel
+test-results
+screenshots
