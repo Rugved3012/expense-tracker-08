@@ -6,6 +6,7 @@ import { TabBar } from './components/TabBar';
 import Home from './screens/Home';
 import Welcome from './screens/Welcome';
 import { getKV, setKV } from './lib/db';
+import { useNativeBridge } from './state/native';
 
 const Add = lazy(() => import('./screens/Add'));
 const Wrapped = lazy(() => import('./screens/Wrapped'));
@@ -39,6 +40,7 @@ function Routed() {
     window.scrollTo(0, 0);
   }, [loc.pathname]);
   useNotifications();
+  useNativeBridge();
 
   if (!onboarded && !['/share-inbox'].includes(loc.pathname)) {
     return (

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Download, ExternalLink, Lock, ShieldAlert, ShieldCheck, Smartphone, Trash2, Upload } from 'lucide-react';
+import { Bell, Download, ExternalLink, LayoutGrid, Lock, MessageSquareText, ShieldAlert, ShieldCheck, Smartphone, Trash2, Upload } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useData } from '../state/data';
 import { useToast } from '../state/toast';
@@ -11,6 +11,8 @@ import { db, getKV, setKV } from '../lib/db';
 import { monthLabel } from '../lib/dates';
 import { rupees } from '../lib/money';
 import { CAT } from '../lib/categories';
+import { APK_PAGE, isNative, MoneySms, saveFile, type Perms } from '../lib/native';
+import { checkSms } from '../state/native';
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
 
@@ -33,7 +35,7 @@ export default function Settings() {
     return () => window.removeEventListener('beforeinstallprompt', h);
   }, []);
 
-  const standalone = typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches;
+  const standalone = isNative || (typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches);
 
   return (
     <div className="screen grid gap-5">
@@ -53,10 +55,16 @@ export default function Settings() {
           ) : (
             <p className="text-small text-ink-2">Android (Chrome): menu ⋮ then “Add to Home screen”. iPhone (Safari): Share then “Add to Home Screen”. It then opens full screen and works offline.</p>
           )}
+          <p className="text-small text-ink-2">
+            On Android there is also a full app that reads your bank SMS by itself and adds a home-screen widget.{' '}
+            <a href={APK_PAGE} target="_blank" rel="noopener" className="font-semibold text-note">Get the Android app</a>
+          </p>
         </section>
       )}
 
-      <section className="panel py-1">
+      {isNative && <AndroidPanel />}
+
+      {!isNative && <section className="panel py-1">
         <Toggle
           checked={!!notify}
           onChange={async (v) => {
@@ -69,7 +77,7 @@ export default function Settings() {
           label="Phone notifications"
           hint="When you open the app: autopay due, money running out, overspending."
         />
-      </section>
+      </section>}
 
       <section className="panel grid gap-3">
         <p className="flex items-center gap-2 font-semibold"><Lock size={18} /> Locked months</p>
@@ -116,11 +124,7 @@ export default function Settings() {
             className="btn btn-quiet btn-sm"
             onClick={async () => {
               const blob = new Blob([await exportAll()], { type: 'application/json' });
-              const a = document.createElement('a');
-              a.href = URL.createObjectURL(blob);
-              a.download = `project08-backup-${new Date().toISOString().slice(0, 10)}.json`;
-              a.click();
-              URL.revokeObjectURL(a.href);
+              await saveFile(blob, `project08-backup-${new Date().toISOString().slice(0, 10)}.json`).catch(() => toast('Couldn’t save the backup. Try again.'));
             }}
           >
             <Download size={16} /> Save backup
@@ -177,5 +181,66 @@ export default function Settings() {
       </Sheet>
       <p className="flex items-center gap-2 text-micro text-ink-3"><Bell size={12} /> Version 0.1</p>
     </div>
+  );
+}
+
+/** Android app only: bank SMS reading and the home-screen widget. */
+function AndroidPanel() {
+  const { now } = useData();
+  const toast = useToast();
+  const nav = useNavigate();
+  const [perms, setPerms] = useState<Perms | null>(null);
+  const listen = useLiveQuery(() => getKV('sms-listen', true), []);
+
+  useEffect(() => {
+    MoneySms.checkPermissions().then(setPerms).catch(() => {});
+  }, []);
+
+  const smsOn = perms?.sms === 'granted';
+
+  async function allow() {
+    const p = await MoneySms.requestPermissions({ permissions: ['sms', 'notifications'] });
+    setPerms(p);
+    if (p.sms !== 'granted') return toast('SMS access is off. You can allow it in Android settings, under Apps, Project 08, Permissions.');
+    const f = await checkSms(now);
+    if (f?.rows.length) nav('/import/sms');
+    else toast('Allowed. New bank SMS will show up here when you open the app.');
+  }
+
+  return (
+    <section className="panel grid gap-3">
+      <p className="flex items-center gap-2 font-semibold"><MessageSquareText size={18} /> Bank SMS</p>
+      <p className="text-small text-ink-2">
+        The app reads only payment messages from banks and UPI apps (sender names like AD-HDFCBK). Messages from people, OTPs and offers are skipped before the app sees them. Nothing leaves your phone.
+      </p>
+      {smsOn ? (
+        <>
+          <Toggle
+            checked={listen !== false}
+            onChange={async (v) => {
+              await setKV('sms-listen', v);
+              await MoneySms.setListening({ on: v });
+            }}
+            label="Tell me when a bank SMS arrives"
+            hint="A short notification with the amount. Tap it to add the payment."
+          />
+          <button className="btn btn-quiet btn-sm justify-self-start" onClick={() => nav('/import/sms')}>Check my bank SMS now</button>
+        </>
+      ) : (
+        <button className="btn btn-sm justify-self-start" onClick={allow}>Allow reading bank SMS</button>
+      )}
+      <div className="rule" />
+      <p className="flex items-center gap-2 font-semibold"><LayoutGrid size={18} /> Home-screen widget</p>
+      <p className="text-small text-ink-2">Shows today’s safe-to-spend number without opening the app.</p>
+      <button
+        className="btn btn-quiet btn-sm justify-self-start"
+        onClick={async () => {
+          const r = await MoneySms.pinWidget().catch(() => ({ supported: false, placed: 0 }));
+          if (!r.supported) toast('Long-press your home screen, tap Widgets, then find Project 08.');
+        }}
+      >
+        Add the widget
+      </button>
+    </section>
   );
 }

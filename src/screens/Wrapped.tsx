@@ -8,6 +8,7 @@ import { CH, CW, cardAlt, cardsFor, drawCard, loadFonts } from '../lib/wrappedDr
 import { reducedMotion } from '../lib/fx';
 import { monthLabel } from '../lib/dates';
 import { setKV } from '../lib/db';
+import { saveFile } from '../lib/native';
 import { SERIES } from '../lib/config';
 
 const DWELL = 6500;
@@ -82,22 +83,8 @@ export default function WrappedScreen() {
       const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
       if (!blob) throw new Error('Could not make the image.');
       const name = `project08-wrapped-${month}-${i + 1}.png`;
-      const file = new File([blob], name, { type: 'image/png' });
-      const text = `${alt} ${SERIES.line}: ${SERIES.link}`;
-      if (navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], text });
-          return;
-        } catch (e) {
-          if ((e as Error).name === 'AbortError') return;
-        }
-      }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      toast('Image saved. Post it from your gallery.');
+      const how = await saveFile(blob, name, `${alt} ${SERIES.line}: ${SERIES.link}`);
+      if (how === 'downloaded') toast('Image saved. Post it from your gallery.');
     } catch (e) {
       toast((e as Error).message);
     } finally {

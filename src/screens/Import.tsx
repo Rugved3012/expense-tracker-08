@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Check, ImagePlus, Repeat } from 'lucide-react';
+import { Check, ImagePlus, MessageSquareText, Repeat } from 'lucide-react';
 import { useData } from '../state/data';
 import { useToast } from '../state/toast';
 import { CatDot, Header, Toggle } from '../components/ui';
@@ -13,9 +13,11 @@ import { dayLabel } from '../lib/dates';
 import { parseAmount, rupeesExact } from '../lib/money';
 import type { Origin } from '../lib/types';
 import type { Parsed } from '../lib/parsed';
+import { isNative, MoneySms } from '../lib/native';
+import { checkSms, doneWithSms, takeSmsFound } from '../state/native';
 
 type Kind = 'sms' | 'screenshot' | 'receipt';
-const TITLES: Record<Kind, string> = { sms: 'Paste bank SMS', screenshot: 'Read UPI screenshots', receipt: 'Read a receipt' };
+const TITLES: Record<Kind, string> = { sms: isNative ? 'Bank SMS' : 'Paste bank SMS', screenshot: 'Read UPI screenshots', receipt: 'Read a receipt' };
 
 export default function Import() {
   const { kind = 'sms' } = useParams<{ kind: Kind }>();
@@ -27,10 +29,17 @@ export default function Import() {
   const [progress, setProgress] = useState<{ p: number; label: string } | null>(null);
   const [err, setErr] = useState('');
   const [ocrText, setOcrText] = useState('');
+  const [smsNewest, setSmsNewest] = useState(0);
+  const [reading, setReading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Text or images shared into the app from another app
+  // Text or images shared into the app from another app, or bank SMS the Android app found
   useEffect(() => {
+    const found = kind === 'sms' ? takeSmsFound() : null;
+    if (found) {
+      setRows(found.rows);
+      setSmsNewest(found.newest);
+    }
     const shared = sessionStorage.getItem('shared-text');
     if (kind === 'sms' && shared) {
       sessionStorage.removeItem('shared-text');
@@ -87,9 +96,28 @@ export default function Import() {
   const update = (i: number, patch: Partial<ImportRow>) => setRows((r) => r && r.map((x, k) => (k === i ? { ...x, ...patch } : x)));
   const chosen = rows?.filter((r) => r.include && r.amount > 0).length ?? 0;
 
+  async function readInbox() {
+    setErr('');
+    setReading(true);
+    try {
+      let p = await MoneySms.checkPermissions();
+      if (p.sms !== 'granted') p = await MoneySms.requestPermissions({ permissions: ['sms', 'notifications'] });
+      if (p.sms !== 'granted') return setErr('SMS access is off. Allow it in Android settings, under Apps, Project 08, Permissions, or paste messages below.');
+      const f = await checkSms(now);
+      if (!f?.rows.length) return setErr('No new bank payments in your SMS since your last check.');
+      setRows(f.rows);
+      setSmsNewest(f.newest);
+    } catch {
+      setErr('Couldn’t read your messages. Paste them below instead.');
+    } finally {
+      setReading(false);
+    }
+  }
+
   async function save() {
     if (!rows) return;
     const res = await commitImport(rows, kind === 'sms' ? 'sms' : kind === 'receipt' ? 'receipt' : 'screenshot');
+    if (smsNewest) await doneWithSms(smsNewest);
     toast(`Added ${res.added} ${res.added === 1 ? 'payment' : 'payments'}${res.learned ? `. Learned ${res.learned} new ${res.learned === 1 ? 'merchant' : 'merchants'}` : ''}`);
     nav('/activity');
   }
@@ -100,9 +128,19 @@ export default function Import() {
 
       {!rows && kind === 'sms' && (
         <div className="grid gap-3">
-          <p className="text-small text-ink-2">
-            Copy messages from your bank (HDFC, SBI, ICICI, Axis and others) and paste them here. Several at once is fine. On Android you can also select an SMS, tap Share and pick this app.
-          </p>
+          {isNative && (
+            <>
+              <button className="btn h-14" disabled={reading} onClick={readInbox}>
+                <MessageSquareText size={20} /> {reading ? 'Reading…' : 'Read my bank SMS'}
+              </button>
+              <p className="text-small text-ink-2">Only payment messages from banks and UPI apps are read. Or paste messages yourself:</p>
+            </>
+          )}
+          {!isNative && (
+            <p className="text-small text-ink-2">
+              Copy messages from your bank (HDFC, SBI, ICICI, Axis and others) and paste them here. Several at once is fine. On Android you can also select an SMS, tap Share and pick this app.
+            </p>
+          )}
           <textarea className="input min-h-48" value={text} onChange={(e) => setText(e.target.value)} placeholder="Rs.249.00 debited from A/c XX1234 on 12-12-26 to VPA swiggy@icici. UPI Ref 434512345678" aria-label="Bank SMS text" />
           <button className="btn" disabled={!text.trim()} onClick={() => review(parseManySms(text, now), 'sms')}>Find payments</button>
         </div>

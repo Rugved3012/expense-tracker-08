@@ -1,0 +1,66 @@
+# Builds the Android app (Capacitor shell around the same web app) and publishes the APK.
+# main  -> release "android-latest"
+# other -> pre-release "android-<branch>", for trying a branch before it is merged
+name: Android APK
+
+on:
+  push:
+    branches: [main, wow]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npx vitest run
+
+      - name: Build the web app
+        run: npm run build
+        env:
+          # the APK has no server of its own: the AI buddy asks the live site
+          VITE_API_BASE: https://expense-tracker-08-ivory.vercel.app
+
+      - run: npx cap sync android
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Build the APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "project08-${GITHUB_REF_NAME}.apk"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: project08-apk
+          path: project08-*.apk
+          retention-days: 30
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ]; then TAG=android-latest; PRE=""; TITLE="Project 08 for Android"; else TAG="android-$GITHUB_REF_NAME"; PRE="--prerelease"; TITLE="Project 08 for Android ($GITHUB_REF_NAME preview)"; fi
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "project08-${GITHUB_REF_NAME}.apk" $PRE --target "$GITHUB_SHA" --title "$TITLE" --notes "Built from ${GITHUB_SHA::7}. Download the APK on your phone and open it. Android asks once to allow installs from your browser or Files app. Installing a newer one keeps your data."

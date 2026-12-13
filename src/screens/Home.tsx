@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CalendarRange, Flame, Settings, Send, Sparkles } from 'lucide-react';
+import { CalendarRange, ChevronRight, Flame, MessageSquareText, Settings, Send, Sparkles } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useData } from '../state/data';
+import { useSmsFound } from '../state/native';
 import { NoteCard } from '../components/NoteCard';
 import { Gullak } from '../components/Gullak';
 import { LockMonth } from '../components/LockMonth';
@@ -40,6 +41,7 @@ export default function Home() {
       </header>
 
       <WrappedBanner />
+      <SmsFoundCard />
 
       {demo && (
         <p className="rounded-2xl bg-note-3 px-4 py-3 text-small text-note">
@@ -290,6 +292,26 @@ function WrappedBanner() {
         <span className="block font-bold">Your {monthName(last, true)} Wrapped is ready</span>
         <span className="block text-small text-white/85">Tap to watch your month as stories.</span>
       </span>
+    </Link>
+  );
+}
+
+/** Android app: bank SMS with payments that aren't saved yet. */
+function SmsFoundCard() {
+  const found = useSmsFound();
+  if (!found?.rows.length) return null;
+  const n = found.rows.length;
+  const out = found.rows.filter((r) => r.direction === 'debit').reduce((a, r) => a + r.amount, 0);
+  return (
+    <Link to="/import/sms" className="flex items-center gap-3 rounded-[22px] bg-card p-4 shadow-[inset_0_0_0_1.5px_var(--color-note-2)]" data-testid="sms-found">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-note-3 text-note" aria-hidden>
+        <MessageSquareText size={20} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-bold">{n === 1 ? '1 new payment' : `${n} new payments`} in your bank SMS</span>
+        <span className="block text-small text-ink-2">{out > 0 ? `${rupees(out)} went out. ` : ''}Check the categories and add them.</span>
+      </span>
+      <ChevronRight size={20} className="shrink-0 text-ink-3" aria-hidden />
     </Link>
   );
 }

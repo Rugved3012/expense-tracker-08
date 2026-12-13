@@ -7,6 +7,9 @@ import { streaks } from './streaks';
 import { dayOf, monthLabel, type ISODate } from './dates';
 import { BUDDY_CATS, BUDDY_LIMITS, type BuddyContext, type BuddyResponse, type BuddyTurn } from './buddyTypes';
 
+// The Android app has no server of its own, so it asks the live site (set at build time).
+const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? '';
+
 /** Totals only. Merchants, people, notes and single payments never leave the phone. */
 export function buddyContext(s: Snapshot, pr: Prediction, now: ISODate): BuddyContext {
   const st = pr.status;
@@ -57,7 +60,7 @@ export async function askBuddy(turns: BuddyTurn[], ctx: BuddyContext, timeoutMs 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch('/api/buddy', {
+    const res = await fetch(`${API_BASE}/api/buddy`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ messages: trimTurns(turns), ctx }),
