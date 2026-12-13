@@ -17,8 +17,8 @@ export default defineConfig({
         globIgnores: ['ocr/**'],
       },
       manifest: {
-        name: 'Project 08 · Expense tracker',
-        short_name: 'Project 08',
+        name: 'Kitna Bacha · Money for students',
+        short_name: 'Kitna Bacha',
         description: 'Lock your monthly money, keep an emergency fund and see what is safe to spend today.',
         start_url: '/',
         scope: '/',

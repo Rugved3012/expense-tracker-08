@@ -5,6 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useData } from '../state/data';
 import { useToast } from '../state/toast';
 import { Header, Sheet, Toggle } from '../components/ui';
+import { MadeBy } from '../components/MadeBy';
 import { APP_NAME, SERIES } from '../lib/config';
 import { exportAll, importAll, wipeAll } from '../lib/actions';
 import { db, getKV, setKV } from '../lib/db';
@@ -43,6 +44,7 @@ export default function Settings() {
 
       <section className="panel grid gap-1">
         <p className="text-lead font-bold">{APP_NAME}</p>
+        <MadeBy />
         <p className="text-small text-ink-2">{SERIES.line}</p>
         <a href={SERIES.link} target="_blank" rel="noopener" className="mt-1 inline-flex items-center gap-1 text-small font-semibold text-note">All our projects <ExternalLink size={14} /></a>
       </section>
@@ -124,7 +126,7 @@ export default function Settings() {
             className="btn btn-quiet btn-sm"
             onClick={async () => {
               const blob = new Blob([await exportAll()], { type: 'application/json' });
-              await saveFile(blob, `project08-backup-${new Date().toISOString().slice(0, 10)}.json`).catch(() => toast('Couldn’t save the backup. Try again.'));
+              await saveFile(blob, `kitna-bacha-backup-${new Date().toISOString().slice(0, 10)}.json`).catch(() => toast('Couldn’t save the backup. Try again.'));
             }}
           >
             <Download size={16} /> Save backup
@@ -201,7 +203,7 @@ function AndroidPanel() {
   async function allow() {
     const p = await MoneySms.requestPermissions({ permissions: ['sms', 'notifications'] });
     setPerms(p);
-    if (p.sms !== 'granted') return toast('SMS access is off. You can allow it in Android settings, under Apps, Project 08, Permissions.');
+    if (p.sms !== 'granted') return toast('SMS access is off. You can allow it in Android settings, under Apps, Kitna Bacha, Permissions.');
     const f = await checkSms(now);
     if (f?.rows.length) nav('/import/sms');
     else toast('Allowed. New bank SMS will show up here when you open the app.');
@@ -236,7 +238,7 @@ function AndroidPanel() {
         className="btn btn-quiet btn-sm justify-self-start"
         onClick={async () => {
           const r = await MoneySms.pinWidget().catch(() => ({ supported: false, placed: 0 }));
-          if (!r.supported) toast('Long-press your home screen, tap Widgets, then find Project 08.');
+          if (!r.supported) toast('Long-press your home screen, tap Widgets, then find Kitna Bacha.');
         }}
       >
         Add the widget

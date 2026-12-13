@@ -34,7 +34,7 @@ public class SafeWidget extends AppWidgetProvider {
         if (big.isEmpty()) {
             v.setTextViewText(R.id.w_label, "Safe to spend today");
             v.setTextViewText(R.id.w_big, "₹ —");
-            v.setTextViewText(R.id.w_line, "Open Project 08 to set up your month");
+            v.setTextViewText(R.id.w_line, "Open Kitna Bacha to set up your month");
             v.setTextViewText(R.id.w_time, "");
         } else if (!fresh) {
             v.setTextViewText(R.id.w_label, "New day");

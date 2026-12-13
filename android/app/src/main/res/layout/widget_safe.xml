@@ -36,7 +36,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:maxLines="2"
-        android:text="Open Project 08 to set up your month"
+        android:text="Open Kitna Bacha to set up your month"
         android:textColor="#FFFFFF"
         android:textSize="13sp" />
 

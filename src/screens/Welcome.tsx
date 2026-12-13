@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Lock, MessageSquareText, Sparkles, Users } from 'lucide-react';
 import { LockMonth } from '../components/LockMonth';
 import { APP_NAME, SERIES } from '../lib/config';
+import { MadeBy } from '../components/MadeBy';
 import { loadDemo } from '../lib/demo';
 import { setKV } from '../lib/db';
 import { Guilloche } from '../components/Guilloche';
@@ -71,6 +72,7 @@ export default function Welcome() {
         </button>
       </div>
       <p className="text-micro text-ink-2">Your data stays on this phone. Nothing is uploaded.</p>
+      <MadeBy className="justify-self-center" />
     </div>
   );
 }

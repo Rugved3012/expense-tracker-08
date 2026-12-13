@@ -102,7 +102,7 @@ export default function Import() {
     try {
       let p = await MoneySms.checkPermissions();
       if (p.sms !== 'granted') p = await MoneySms.requestPermissions({ permissions: ['sms', 'notifications'] });
-      if (p.sms !== 'granted') return setErr('SMS access is off. Allow it in Android settings, under Apps, Project 08, Permissions, or paste messages below.');
+      if (p.sms !== 'granted') return setErr('SMS access is off. Allow it in Android settings, under Apps, Kitna Bacha, Permissions, or paste messages below.');
       const f = await checkSms(now);
       if (!f?.rows.length) return setErr('No new bank payments in your SMS since your last check.');
       setRows(f.rows);

@@ -82,7 +82,7 @@ export default function WrappedScreen() {
       drawCard(c.getContext('2d')!, kind, w, 1);
       const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
       if (!blob) throw new Error('Could not make the image.');
-      const name = `project08-wrapped-${month}-${i + 1}.png`;
+      const name = `kitna-bacha-wrapped-${month}-${i + 1}.png`;
       const how = await saveFile(blob, name, `${alt} ${SERIES.line}: ${SERIES.link}`);
       if (how === 'downloaded') toast('Image saved. Post it from your gallery.');
     } catch (e) {

@@ -1,8 +1,10 @@
-# Project 08 · Expense tracker
+# Kitna Bacha
 
-> Project 08/60 in the Nikita & Rugved series. All projects: https://nikita-rugved.vercel.app
+> Project 08/60 in the Nikita & Rugved series. Made with ❤ by Nikita & Rugved. All projects: https://nikita-rugved.vercel.app
+>
+> Try it: https://kitna-bacha.vercel.app · Android app: [latest APK](https://github.com/Rugved3012/expense-tracker-08/releases/tag/android-latest)
 
-Working name until the project is finished.
+Kitna bacha? ("How much is left?") is the question every student asks before the month ends. This app answers it.
 
 Lock your monthly money once. The app keeps the emergency fund, goal jars and autopay money aside, then every morning gives you one number: what you can safely spend today.
 
