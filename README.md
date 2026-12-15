@@ -37,17 +37,17 @@ It's an installable PWA. On Android Chrome, open the menu and choose "Add to Hom
 
 `android/` is a Capacitor shell around the same web app, with three native extras:
 
-- **Bank SMS, automatically.** With SMS permission, the app reads new payment messages from banks and UPI apps each time it opens and offers them for review. Only messages from business sender IDs (like `AD-HDFCBK`) that mention an amount and a debit or credit are read; texts from people, OTPs and offers are skipped in native code (`BankSms.java`) and never reach the app. A notification shows the amount when one arrives.
+- **No SMS permission.** The app doesn't read the SMS inbox. Play Protect blocks sideloaded apps that ask for SMS access, so people couldn't install the APK. Paste bank SMS into the app instead.
 - **Home-screen widget** with today's safe-to-spend number, updated whenever the app changes it.
 - **Share sheet** for backups and Wrapped images, which a WebView can't download.
 
-GitHub Actions builds the APK on every push to `main` (release `android-latest`) and `wow` (pre-release `android-wow`). It is signed with a shared debug key so new builds install over old ones and keep your data. Google Play doesn't allow SMS permissions for apps like this, so the APK is for installing directly.
+GitHub Actions builds the APK on every push to `main` (release `android-latest`) and `wow` (pre-release `android-wow`). It is signed with a shared debug key so new builds install over old ones and keep your data. The APK is for installing directly.
 
 To build it yourself: Node 24, JDK 21 and the Android SDK, then `npm run build && npx cap sync android && cd android && ./gradlew assembleDebug`.
 
 ## What a web app can't do (yet)
 
-- **Reading SMS automatically in the browser.** Browsers can't read the SMS inbox. On the web you can share an SMS to the app or paste messages in; the Android app reads them by itself.
+- **Reading SMS automatically in the browser.** Browsers can't read the SMS inbox. On the web you can share an SMS to the app or paste messages in.
 - **Real money lock and real mandates.** Holding money or creating UPI mandates needs an RBI/NPCI-licensed partner. The app tracks and reserves money virtually; mandates are created and cancelled in your UPI app.
 - **A lock that survives wiping data.** The lock is enforced in the app and sealed, but clearing the browser's site data removes it. A server-side copy tied to an account would make it permanent.
 

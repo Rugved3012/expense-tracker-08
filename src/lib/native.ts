@@ -21,17 +21,7 @@ export interface WidgetData {
   time: string;
 }
 
-type Perm = 'granted' | 'denied' | 'prompt' | 'prompt-with-rationale';
-export interface Perms {
-  sms: Perm;
-  notifications: Perm;
-}
-
 interface MoneySmsPlugin {
-  checkPermissions(): Promise<Perms>;
-  requestPermissions(o?: { permissions: (keyof Perms)[] }): Promise<Perms>;
-  readInbox(o: { sinceMs: number; limit?: number }): Promise<{ messages: BankSms[] }>;
-  setListening(o: { on: boolean }): Promise<void>;
   setWidget(o: WidgetData): Promise<void>;
   pinWidget(): Promise<{ supported: boolean; placed: number }>;
   shareFile(o: { name: string; base64: string; mime: string; text?: string }): Promise<void>;

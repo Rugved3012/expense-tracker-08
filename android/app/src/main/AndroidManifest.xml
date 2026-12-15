@@ -24,16 +24,6 @@
 
         </activity>
 
-        <!-- Bank SMS arriving: posts a note that opens the app -->
-        <receiver
-            android:name=".SmsReceiver"
-            android:exported="true"
-            android:permission="android.permission.BROADCAST_SMS">
-            <intent-filter>
-                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
-            </intent-filter>
-        </receiver>
-
         <!-- Home-screen widget: safe to spend today -->
         <receiver
             android:name=".SafeWidget"
@@ -61,9 +51,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Bank SMS auto-tracking. Only bank and UPI payment messages are read; see BankSms.java -->
-    <uses-permission android:name="android.permission.READ_SMS" />
-    <uses-permission android:name="android.permission.RECEIVE_SMS" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <!-- No SMS permissions on purpose: Play Protect blocks sideloaded apps that ask for them,
+         so the shared APK would not install. Bank SMS are pasted or shared into the app instead. -->
 </manifest>
