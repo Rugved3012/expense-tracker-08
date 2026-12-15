@@ -33,14 +33,27 @@ android {
             keyAlias "androiddebugkey"
             keyPassword "android"
         }
+        // The Google Play upload key. CI decodes it from the ANDROID_UPLOAD_KEYSTORE_B64 secret
+        // and points ANDROID_UPLOAD_KEYSTORE at it; it is never in git. Backup: OneDrive\Documents\Kitna Bacha upload key.
+        if (System.getenv("ANDROID_UPLOAD_KEYSTORE")) {
+            upload {
+                storeFile file(System.getenv("ANDROID_UPLOAD_KEYSTORE"))
+                storeType "pkcs12"
+                storePassword System.getenv("ANDROID_UPLOAD_KEY_PASSWORD")
+                keyAlias "upload"
+                keyPassword System.getenv("ANDROID_UPLOAD_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            minifyEnabled true
+            // Off until a release build has been tried on a phone: shrinking can strip plugin classes.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingConfigs.findByName("upload")) signingConfig signingConfigs.upload
         }
     }
 }

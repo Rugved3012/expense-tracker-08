@@ -19,6 +19,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      HAS_UPLOAD_KEY: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 != '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -51,10 +53,25 @@ jobs:
       - name: Name the APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk "kitna-bacha-${GITHUB_REF_NAME}.apk"
 
+      # The Play Store takes an .aab signed with the upload key, not the APK above.
+      - name: Build the Play Store bundle
+        if: github.ref_name == 'main' && env.HAS_UPLOAD_KEY == 'true'
+        working-directory: android
+        env:
+          KEY_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 }}
+          ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+          ANDROID_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.p12" ./gradlew bundleRelease --no-daemon --stacktrace
+          rm -f "$RUNNER_TEMP/upload.p12"
+          cp app/build/outputs/bundle/release/app-release.aab ../kitna-bacha-play-store.aab
+
       - uses: actions/upload-artifact@v5
         with:
           name: kitna-bacha-apk
-          path: kitna-bacha-*.apk
+          path: |
+            kitna-bacha-*.apk
+            kitna-bacha-*.aab
           retention-days: 30
 
       - name: Publish the release
@@ -63,4 +80,5 @@ jobs:
         run: |
           if [ "$GITHUB_REF_NAME" = "main" ]; then TAG=android-latest; PRE=""; TITLE="Kitna Bacha for Android"; else TAG="android-$GITHUB_REF_NAME"; PRE="--prerelease"; TITLE="Kitna Bacha for Android ($GITHUB_REF_NAME preview)"; fi
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$TAG" "kitna-bacha-${GITHUB_REF_NAME}.apk" $PRE --target "$GITHUB_SHA" --title "$TITLE" --notes "Built from ${GITHUB_SHA::7}. Download the APK on your phone and open it. Android asks once to allow installs from your browser or Files app. Installing a newer one keeps your data."
+          FILES="kitna-bacha-${GITHUB_REF_NAME}.apk"; [ -f kitna-bacha-play-store.aab ] && FILES="$FILES kitna-bacha-play-store.aab"
+          gh release create "$TAG" $FILES $PRE --target "$GITHUB_SHA" --title "$TITLE" --notes "Built from ${GITHUB_SHA::7}. Download the APK on your phone and open it. Android asks once to allow installs from your browser or Files app. Installing a newer one keeps your data. The .aab file is only for uploading to the Play Store; phones can't install it."
